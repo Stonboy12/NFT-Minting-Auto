@@ -3,7 +3,7 @@ import asyncio
 import time
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
-from config import TELEGRAM_BOT_TOKEN, ALLOWED_USER_IDS, NETWORK_NAMES
+from config import TELEGRAM_BOT_TOKEN, ALLOWED_USER_IDS, NETWORK_NAMES, RPCS
 from agent import Web3Agent
 from db import log_mint, get_recent_mints
 
@@ -158,7 +158,8 @@ async def mint(update: Update, context: ContextTypes.DEFAULT_TYPE):
     agent = Web3Agent(session["network"])
 
     if not agent.is_connected():
-         await msg.edit_text("❌ Gagal terhubung ke RPC jaringan.")
+         rpc_url = RPCS.get(session["network"], "Unknown")
+         await msg.edit_text(f"❌ Gagal terhubung ke RPC jaringan {session['network']}. Pastikan URL RPC di file .env sudah benar. URL dimulai dengan: {rpc_url[:25]}...")
          return
 
     await msg.edit_text("🔍 Mengambil ABI dari Etherscan...")
